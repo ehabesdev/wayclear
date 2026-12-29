@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en" data-power="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayclear: opens blocked sites on Windows without a VPN</title>
+<meta name="description" content="Opens the sites your internet provider blocks and removes ads on the sites you choose. Free, open source, for Windows 10 and 11. Not a VPN, no account.">
+<link rel="canonical" href="https://ehabesdev.github.io/wayclear/">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ehabesdev.github.io/wayclear/">
+<meta property="og:title" content="Wayclear">
+<meta property="og:description" content="Opens the sites your internet provider blocks. Removes ads on the sites you choose.">
+<meta property="og:image" content="https://ehabesdev.github.io/wayclear/img/sites-light.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Schibsted; src: url("font/SchibstedGrotesk.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
+
+/* Renkler programdakiyle aynıdır (src/renderer/style.css). */
+:root {
+  color-scheme: light dark;
+  --deep: #F1F6F4; --s3: #E7F1F2; --s2: #DBECEF; --s1: #D1E6EC; --coast: #9AB0AE; --way: #FDF6DE;
+  --land: #DAE6E1; --land-2: #C9D8D2; --ink: #243B43; --ink-2: #4B6067; --edge: #6E858A;
+  --gate-l: #14626C; --gate-r: #2A7F89; --act: #14626C; --act-2: #1C7480; --on-act: #F1F6F4; --care: #88335E; --mark: #608387; --row: #E4EFF0;
+  --lift: drop-shadow(0 2px 3px rgb(20 60 70 / .22));
+  --size: 1.45; --turn: 400ms; --ease: cubic-bezier(.3, 0, .12, 1);
+}
+:root[data-power=off] { --deep: #E9EDEB; --s3: #E4E9E8; --s2: #DEE5E5; --s1: #D8E0E1; --land: #DDE2E0; --land-2: #CED5D3; --way: #E9EDEB; --gate-l: #6B7F85; --gate-r: #6B7F85; --row: #DFE6E5; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --deep: #2C3C43; --s3: #28383E; --s2: #253339; --s1: #212F34; --coast: #3E555C; --way: #EADFBF;
+    --land: #202A2B; --land-2: #2E3B3D; --ink: #D7E2E2; --ink-2: #A8B9BD; --edge: #7E959B;
+    --gate-l: #3F8389; --gate-r: #5CA3A7; --act: #6DB2B6; --act-2: #82C1C4; --on-act: #101B1D; --care: #ECA6C4; --mark: #83A2A6; --row: #35464D;
+    --lift: drop-shadow(0 2px 3px rgb(0 0 0 / .3));
+  }
+  :root[data-power=off] { --deep: #2C363A; --s3: #2A3337; --s2: #283033; --s1: #252D30; --land: #232A2B; --land-2: #303A3C; --way: #2C363A; --gate-l: #728488; --gate-r: #728488; --row: #364146; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--deep); color: var(--ink); font: 400 17px/28px Schibsted, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background var(--turn); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+h1 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; font-weight: 650; letter-spacing: -.022em; text-wrap: balance; }
+h2 { font-size: 26px; line-height: 34px; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+h3 { font-size: 17px; line-height: 28px; font-weight: 650; }
+p { text-wrap: pretty; }
+b { font-weight: 600; }
+code { font: 15px/24px Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+.wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
+.dim { color: var(--ink-2); }
+html[lang=en] [lang=tr], html[lang=tr] [lang=en] { display: none !important; }
+
+/* ---------- Üst şerit: iki kıyı, aralarındaki yol ve kapı ---------- */
+.top { position: relative; height: calc(231px * var(--size) + 24px); }
+.scene { position: absolute; left: 50%; top: 24px; width: 1px; height: 1px; overflow: visible; pointer-events: none; transform: scale(var(--size)); transform-origin: 0 0; }
+.scene path { transition: fill var(--turn), stroke var(--turn); }
+.s3, .s2, .s1, .coast { fill: none; }
+.s3 { stroke: var(--s3); stroke-width: 38; } .s2 { stroke: var(--s2); stroke-width: 22; } .s1 { stroke: var(--s1); stroke-width: 10; } .coast { stroke: var(--coast); stroke-width: 1.6; }
+.land { fill: var(--land); } .way { fill: var(--way); } .deep { fill: var(--deep); }
+.m1 { stop-color: var(--way); } .m2 { stop-color: color-mix(in oklab, var(--way) 72%, var(--deep)); } .m3 { stop-color: color-mix(in oklab, var(--way) 26%, var(--deep)); } .m4 { stop-color: var(--deep); }
+.flap { transition: transform var(--turn) var(--ease); }
+[data-power=on] .flap.l { transform: translateX(-101px); } [data-power=on] .flap.r { transform: translateX(101px); }
+.gate { position: absolute; left: 50%; top: calc(24px + 117px * var(--size)); width: calc(120px * var(--size)); height: calc(120px * var(--size)); translate: -50% -50%; border-radius: 50%; }
+.gate svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .12s; }
+.gate:active svg { transform: scale(.97); }
+.gate .lift { filter: var(--lift); }
+.gate .l { fill: var(--gate-l); } .gate .r { fill: var(--gate-r); } .gate .slot { fill: var(--way); }
+.gate path { transition: fill var(--turn); }
+.turn { transition: transform var(--turn) var(--ease); } .cap { opacity: 0; transition: opacity calc(var(--turn) * .5) linear; }
+[data-power=off] .gate .turn { transform: rotate(-90deg); } [data-power=off] .gate .cap { opacity: 1; }
+
+header { position: absolute; inset: 0 0 auto; z-index: 2; }
+header .wrap { display: flex; align-items: center; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.brand img { width: 24px; height: 24px; }
+nav { display: flex; gap: 20px; margin-left: auto; font-size: 16px; }
+nav button { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+nav button:hover { text-decoration-thickness: 2px; }
+.hero { position: absolute; inset: 64px 0 auto; height: calc(231px * var(--size) - 66px); display: grid; grid-template-columns: 1fr calc(200px * var(--size)) 1fr; align-items: center; pointer-events: none; }
+.hero > * { pointer-events: auto; }
+.hero .right { grid-column: 3; }
+.get { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; margin: 18px 0 10px; border-radius: 12px; background: var(--act); color: var(--on-act); font-weight: 600; text-decoration: none; transition: background .15s; }
+.get:hover { background: var(--act-2); }
+.lead { font-size: 20px; line-height: 29px; }
+.small { font-size: 15px; line-height: 23px; }
+
+.shot { display: block; margin-top: 12px; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { margin-top: 8px; text-align: center; }
+
+section { margin-top: 88px; }
+section > .dim, section > p { max-width: 68ch; margin-top: 10px; }
+section > .after { margin-top: 22px; }
+
+/* ---------- Adın bir ve iki parça gidişi ---------- */
+.line { display: grid; grid-template-columns: 200px minmax(0, 1fr) 96px; align-items: center; gap: 20px; margin-top: 18px; padding: 20px 24px; border-radius: 16px; background: var(--row); }
+.wire { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 60px; gap: 14px; background: linear-gradient(var(--edge), var(--edge)) center / 100% 2px no-repeat; }
+.wire code { padding: 3px 10px; border-radius: 8px; background: var(--deep); box-shadow: 0 0 0 1.5px var(--edge); }
+.wire .sign { width: 60px; height: 60px; flex: none; margin-left: 28px; }
+.line.cut .end { color: var(--care); } .line .end { font-weight: 600; }
+.line.cut .wire { background-size: calc(100% - 60px) 2px; background-position: left center; }
+.sign .no { fill: var(--care); } .sign .bar { fill: var(--row); } .sign .l { fill: var(--gate-l); } .sign .r { fill: var(--gate-r); }
+
+/* ---------- Satırlar programdaki site listesi gibidir ---------- */
+.rows { list-style: none; padding: 0; margin-top: 14px; }
+.rows li { display: grid; grid-template-columns: 28px 250px minmax(0, 1fr); gap: 0 14px; padding: 17px 0; }
+.rows li + li { border-top: 1px solid color-mix(in oklab, var(--coast) 55%, transparent); }
+.rows svg { width: 22px; height: 22px; margin-top: 3px; fill: var(--mark); }
+.rows .stop { fill: var(--care); }
+.steps { padding: 0; margin-top: 14px; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 9px 0; max-width: 72ch; counter-increment: step; }
+.steps li::before { content: counter(step); font-weight: 650; color: var(--act); }
+
+/* ---------- Ölçümler ---------- */
+.tested { width: 100%; margin-top: 18px; border-collapse: collapse; }
+.tested :is(th, td) { padding: 15px 24px 15px 0; text-align: left; vertical-align: top; font-weight: 400; }
+.tested thead th { padding-block: 0 8px; font-size: 15px; line-height: 23px; color: var(--ink-2); }
+.tested tbody tr { border-top: 1px solid color-mix(in oklab, var(--coast) 55%, transparent); }
+.tested tbody th { width: 42%; font-weight: 650; }
+
+footer { margin-top: 96px; background: var(--land); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 28px 0 34px; }
+footer p { flex: 1 1 320px; }
+
+@media (max-width: 960px) {
+  :root { --size: 1.05; }
+  .top { height: auto; }
+  .hero { position: relative; inset: auto; height: auto; display: block; padding-top: calc(24px + 246px * var(--size)); }
+  .hero .right { margin-top: 14px; }
+  section { margin-top: 64px; }
+  .line { grid-template-columns: minmax(0, 1fr) auto; }
+  .line .wire { grid-row: 2; grid-column: 1 / -1; }
+  .rows li { grid-template-columns: 28px minmax(0, 1fr); }
+  .rows li > p { grid-column: 2; }
+}
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 32px); }
+  nav a { display: none; }
+  .line { padding: 16px; }
+  .wire { gap: 8px; } .wire code { padding: 2px 7px; font-size: 14px; } .wire .sign { width: 44px; height: 44px; margin-left: 10px; }
+  .line.cut .wire { background-size: calc(100% - 44px) 2px; }
+  .tested tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 13px 0; }
+  .tested thead tr { padding-top: 0; }
+  .tested :is(thead, tbody) :is(th, td) { width: auto; padding: 0; }
+  .tested tr > :first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { :root { --turn: 1ms; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="left" d="M-13 -51.970A5 5 0 0 0 -19.640 -56.700A60 60 0 0 0 -19.640 56.700A5 5 0 0 0 -13 51.970Z"/>
+  <path id="right" d="M13 -51.970A5 5 0 0 1 19.640 -56.700A60 60 0 0 1 19.640 56.700A5 5 0 0 1 13 51.970Z"/>
+  <path id="shore" d="M-33 -40V47.740A9 9 0 0 1 -37.330 55.440A72 72 0 0 0 -37.330 178.560A9 9 0 0 1 -33 186.260V190A22 22 0 0 1 -55 212H-12000"/>
+  <path id="basin" d="M0 45A72 72 0 0 1 0 189A72 72 0 0 1 0 45ZM-100 212H100"/>
+  <symbol id="mark" viewBox="-60 -60 120 120"><use href="#left"/><use href="#right"/></symbol>
+  <symbol id="stop" viewBox="-60 -60 120 120"><path fill-rule="evenodd" d="M0 -60A60 60 0 0 1 0 60A60 60 0 0 1 0 -60ZM-33 -13A4 4 0 0 0 -37 -9V9A4 4 0 0 0 -33 13H33A4 4 0 0 0 37 9V-9A4 4 0 0 0 33 -13Z"/></symbol>
+  <linearGradient id="mouth" gradientUnits="userSpaceOnUse" x1="0" y1="178" x2="0" y2="232"><stop class="m1" offset="0"/><stop class="m2" offset=".35"/><stop class="m3" offset=".7"/><stop class="m4" offset="1"/></linearGradient>
+  <clipPath id="shut"><rect class="flap l" x="-100" y="-40" width="100" height="280"/><rect class="flap r" y="-40" width="100" height="280"/></clipPath>
+</defs></svg>
+
+<div class="top">
+  <svg class="scene" aria-hidden="true">
+    <path class="way" d="M-90 -40H90V179H-90Z"/>
+    <path fill="url(#mouth)" d="M-110 178H110V232H-110Z"/>
+    <g><use href="#shore" class="s3"/><use href="#shore" class="s2"/><use href="#shore" class="s1"/><use href="#shore" class="coast"/><path class="land" d="M-33 -40V47.740A9 9 0 0 1 -37.330 55.440A72 72 0 0 0 -37.330 178.560A9 9 0 0 1 -33 186.260V190A22 22 0 0 1 -55 212H-12000V-40Z"/></g>
+    <g transform="scale(-1 1)"><use href="#shore" class="s3"/><use href="#shore" class="s2"/><use href="#shore" class="s1"/><use href="#shore" class="coast"/><path class="land" d="M-33 -40V47.740A9 9 0 0 1 -37.330 55.440A72 72 0 0 0 -37.330 178.560A9 9 0 0 1 -33 186.260V190A22 22 0 0 1 -55 212H-12000V-40Z"/></g>
+    <g clip-path="url(#shut)">
+      <path class="deep" d="M0 45A72 72 0 0 1 0 189A72 72 0 0 1 0 45ZM-100 212H100V232H-100Z"/>
+      <use href="#basin" class="s3"/><use href="#basin" class="s2"/><use href="#basin" class="s1"/><use href="#basin" class="coast"/>
+      <path class="land" fill-rule="evenodd" d="M-100 -40H100V212H-100ZM0 45A72 72 0 0 1 0 189A72 72 0 0 1 0 45Z"/>
+    </g>
+  </svg>
+  <header><div class="wrap">
+    <a class="brand" href="#" style="text-decoration:none"><img src="logo.svg" alt="">Wayclear</a>
+    <nav>
+      <a href="https://github.com/ehabesdev/wayclear"><span lang="en">Source code</span><span lang="tr">Kaynak kodu</span></a>
+      <button type="button" id="language"><span lang="en">Türkçe</span><span lang="tr">English</span></button>
+    </nav>
+  </div></header>
+  <button type="button" class="gate" id="gate" role="switch" aria-checked="true" aria-label="Wayclear">
+    <svg viewBox="-60 -60 120 120" aria-hidden="true">
+      <g class="turn"><path class="slot" d="M-13 -52H13V52H-13Z"/></g>
+      <g class="lift"><g class="turn"><use href="#left" class="l"/><use href="#right" class="r"/>
+        <path class="cap l" fill-rule="evenodd" d="M0 -60A60 60 0 0 1 0 60A60 60 0 0 1 0 -60ZM-9 -37A4 4 0 0 0 -13 -33V33A4 4 0 0 0 -9 37H9A4 4 0 0 0 13 33V-33A4 4 0 0 0 9 -37Z"/></g></g>
+    </svg>
+  </button>
+  <div class="hero wrap">
+    <h1><span lang="en">Opens the sites your internet provider blocks</span><span lang="tr">İnternet sağlayıcınızın engellediği siteleri açar</span></h1>
+    <div class="right">
+      <p class="lead"><span lang="en">Works in your browser, and in other programs if you want. It also removes ads on the sites you choose.</span><span lang="tr">Tarayıcıda çalışır, isterseniz Discord gibi programları da kapsar. Seçtiğiniz sitelerde reklamları da temizler.</span></p>
+      <a class="get" href="https://github.com/ehabesdev/wayclear/releases/latest"><span lang="en">Download for Windows</span><span lang="tr">Windows için indir</span></a>
+      <p class="small dim"><span lang="en">Windows 10 and 11. Free, <a href="https://github.com/ehabesdev/wayclear">open source</a>, no account. It is not a VPN.</span><span lang="tr">Windows 10 ve 11. Ücretsiz, <a href="https://github.com/ehabesdev/wayclear">açık kaynak</a>, hesap istemez. VPN değildir.</span></p>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <figure class="shot" lang="en">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="img/sites-dark.png"><img src="img/sites-light.png" width="1120" height="740" alt="A list of sites. Next to each one, a sentence says whether it works."></picture>
+    <figcaption class="small dim">The Wayclear window with sample data</figcaption>
+  </figure>
+  <figure class="shot" lang="tr">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="img/sites-dark.tr.png"><img src="img/sites-light.tr.png" width="1120" height="740" loading="lazy" alt="Site listesi. Her sitenin yanında çalışıp çalışmadığını söyleyen bir cümle var."></picture>
+    <figcaption class="small dim">Örnek verilerle Wayclear penceresi</figcaption>
+  </figure>
+
+  <section>
+    <h2><span lang="en">How it gets past a block</span><span lang="tr">Engeli nasıl aşar</span></h2>
+    <p lang="en">The first message of a connection carries the name of the site. Many providers read it and cut the connection if the name is on their list. Wayclear sends this message in pieces, so the filter cannot make out the name. It knows five ways of doing this, tries them until one works, and remembers the result.</p>
+    <p lang="tr">Bağlantının ilk iletisinde sitenin adı yazar. Birçok sağlayıcı bu adı okur ve ad kendi listesindeyse bağlantıyı keser. Wayclear bu iletiyi parçalar hâlinde gönderir, böylece süzgeç adı okuyamaz. Bunun beş yolunu bilir, işe yarayanı bulana kadar dener ve sonucu hatırlar.</p>
+    <div class="line cut">
+      <h3><span lang="en">Without Wayclear</span><span lang="tr">Wayclear olmadan</span></h3>
+      <div class="wire"><code><span lang="en">example.com</span><span lang="tr">discord.com</span></code><svg class="sign" viewBox="-60 -60 120 120" aria-hidden="true"><circle class="no" r="60"/><rect class="bar" x="-37" y="-13" width="74" height="26" rx="4"/></svg></div>
+      <p class="end"><span lang="en">Cut</span><span lang="tr">Kesilir</span></p>
+    </div>
+    <div class="line">
+      <h3><span lang="en">With Wayclear</span><span lang="tr">Wayclear ile</span></h3>
+      <div class="wire"><code><span lang="en">exam</span><span lang="tr">disc</span></code><code><span lang="en">ple.com</span><span lang="tr">ord.com</span></code><svg class="sign" viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-13" y="-52" width="26" height="104" fill="var(--way)"/><use href="#left" class="l"/><use href="#right" class="r"/></svg></div>
+      <p class="end"><span lang="en">Opens</span><span lang="tr">Açılır</span></p>
+    </div>
+    <p class="after" lang="en">Only this first message is split. The page itself stays encrypted, and Wayclear cannot read it unless you also switch on <b>Remove ads</b> for that site. Your traffic goes straight to the site and not through a server abroad, so the site still sees your IP address.</p>
+    <p class="after" lang="tr">Yalnızca bu ilk ileti bölünür. Sayfanın kendisi şifreli kalır, o sitede <b>Reklamları temizle</b> anahtarını da açmadıkça Wayclear onu okuyamaz. Trafiğiniz yurt dışındaki bir sunucudan dolaşmaz, doğrudan siteye gider. Bu yüzden site IP adresinizi görmeye devam eder.</p>
+  </section>
+
+  <section>
+    <h2><span lang="en">What else it does</span><span lang="tr">Başka ne yapar</span></h2>
+    <ul class="rows">
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Removes ads</span><span lang="tr">Reklamları temizler</span></h3>
+        <p><span lang="en">Banners, pop-up windows, invisible layers that open a window when you click, and ads in embedded video players. Only on the sites where you ask for it.</span><span lang="tr">Afişler, açılır pencereler, tıklayınca pencere açan görünmez katmanlar ve gömülü video oynatıcılardaki reklamlar. Yalnızca istediğiniz sitelerde.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Covers other programs too</span><span lang="tr">Öteki programları da kapsar</span></h3>
+        <p><span lang="en">Some programs ignore the Windows proxy setting, so a site opens in the browser while its own program does not. <b>All programs</b> in the settings gets them past the block as well. It is off by default and asks for administrator permission.</span><span lang="tr">Bazı programlar Windows'un ara sunucu ayarına bakmaz. Örneğin Discord tarayıcıda açılır, programı ise güncelleme penceresinde kalır. Ayarlardaki <b>Bütün programlar</b> onları da engelden geçirir. Kapalı gelir ve yönetici izni ister.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Says what is wrong</span><span lang="tr">Sorunun ne olduğunu söyler</span></h3>
+        <p><span lang="en">A site can stay closed because it has moved, because its server is down, or because it does not accept your country. You see which one it is. If it has moved, one click takes over the new address.</span><span lang="tr">Bir site taşındığı, sunucusu çalışmadığı ya da ülkenizi kabul etmediği için açılmayabilir. Hangisi olduğunu görürsünüz. Taşındıysa yeni adresi tek tıkla alırsınız.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Leaves the rest alone</span><span lang="tr">Gerisine dokunmaz</span></h3>
+        <p><span lang="en">Sites that are not on your list are passed on with their own certificate, and Wayclear cannot see what is in them. If such a connection is cut on the way, the ways past a block are tried there too. You can switch this off.</span><span lang="tr">Listenizde olmayan siteler kendi sertifikalarıyla geçer, Wayclear içlerinde ne olduğunu göremez. Böyle bir bağlantı yolda kesilirse engeli aşma yolları orada da denenir. Bunu kapatabilirsiniz.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Collects nothing</span><span lang="tr">Veri toplamaz</span></h3>
+        <p><span lang="en">No account, no usage data and no server of ours. Your list and the log stay on your PC. Site addresses are looked up at Cloudflare over an encrypted connection, or at Google if Cloudflare does not answer. That service sees which names are asked for.</span><span lang="tr">Hesap istemez, kullanım verisi göndermez, bize ait bir sunucu da yoktur. Listeniz ve günlük bilgisayarınızda kalır. Site adresleri şifreli bir bağlantıyla Cloudflare'e, o yanıt vermezse Google'a sorulur. Bu hizmet hangi adların sorulduğunu görür.</span></p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span lang="en">Tested</span><span lang="tr">Denendi</span></h2>
+    <p><span lang="en">Measured on 29 December 2026 on a single internet connection in Turkey. The pages were tested in Microsoft Edge.</span><span lang="tr">29 Aralık 2026'da, Discord ve Roblox'un engelli olduğu tek bir internet bağlantısında ölçüldü. Sayfalar Microsoft Edge ile denendi.</span></p>
+    <table class="tested" lang="en">
+      <thead><tr><th scope="col">Page or program</th><th scope="col">Without Wayclear</th><th scope="col">With Wayclear</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A blocked chat site and a blocked game site</th><td>do not open</td><td>open</td></tr>
+        <tr><th scope="row">The Windows program of the chat site</th><td>stays on its update window</td><td>updates itself and opens, with <b>All programs</b> on</td></tr>
+        <tr><th scope="row">adblock-tester.com</th><td>38 of 100 points</td><td>96 of 100 points</td></tr>
+        <tr><th scope="row">canyoublockit.com, standard test</th><td>8 ads, 2 windows opened by clicks</td><td>none</td></tr>
+        <tr><th scope="row">A large news site</th><td>303 requests, 4.9 s</td><td>129 requests, 3.3 s</td></tr>
+      </tbody>
+    </table>
+    <table class="tested" lang="tr">
+      <thead><tr><th scope="col">Sayfa ya da program</th><th scope="col">Wayclear olmadan</th><th scope="col">Wayclear ile</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">discord.com ve roblox.com</th><td>açılmıyor</td><td>açılıyor</td></tr>
+        <tr><th scope="row">Windows için Discord programı</th><td>güncelleme penceresinde kalıyor</td><td><b>Bütün programlar</b> açıkken güncellenip açılıyor</td></tr>
+        <tr><th scope="row">adblock-tester.com</th><td>100 üzerinden 38 puan</td><td>100 üzerinden 96 puan</td></tr>
+        <tr><th scope="row">canyoublockit.com, standart sınama</th><td>8 reklam, tıklayınca açılan 2 pencere</td><td>yok</td></tr>
+        <tr><th scope="row">Büyük bir haber sitesi</th><td>303 istek, 4,9 sn</td><td>129 istek, 3,3 sn</td></tr>
+      </tbody>
+    </table>
+    <p class="after" lang="en">Other lines are filtered in other ways. If none of the five ways works on yours, please <a href="https://github.com/ehabesdev/wayclear/issues/new/choose">report it</a>. The README has <a href="https://github.com/ehabesdev/wayclear#tested">all results</a>.</p>
+    <p class="after" lang="tr">Her hat başka türlü süzülür. Beş yolun hiçbiri sizinkinde işe yaramazsa lütfen <a href="https://github.com/ehabesdev/wayclear/issues/new/choose">bildirin</a>. <a href="https://github.com/ehabesdev/wayclear/blob/main/README.tr.md#denendi">Bütün sonuçlar</a> README'dedir.</p>
+  </section>
+
+  <section>
+    <h2><span lang="en">When it does not help</span><span lang="tr">İşe yaramadığı durumlar</span></h2>
+    <ul class="rows">
+      <li><svg class="stop" aria-hidden="true"><use href="#stop"/></svg><h3><span lang="en">Voice calls and games</span><span lang="tr">Sesli görüşme ve oyunlar</span></h3>
+        <p><span lang="en">Calls and games that use UDP do not pass through Wayclear. If your provider blocks them, they stay blocked even when the site opens. This needs a VPN.</span><span lang="tr">UDP kullanan görüşmeler ve oyunlar Wayclear'dan geçmez. Sağlayıcınız bunları da engelliyorsa site açılır ama görüşme ya da oyun bağlanmaz. Bunun için VPN gerekir.</span></p></li>
+      <li><svg class="stop" aria-hidden="true"><use href="#stop"/></svg><h3><span lang="en">A blocked server address</span><span lang="tr">Kapatılmış sunucu adresi</span></h3>
+        <p><span lang="en">If your provider blocks the address of the server and not only the name, the site stays closed. Only a server in another place can reach it, for example a proxy of your own that you add in the settings.</span><span lang="tr">Sağlayıcınız yalnızca adı değil, sunucunun adresini de kapattıysa site açılmaz. Ona ancak başka yerdeki bir sunucu ulaşabilir, örneğin ayarlardan ekleyeceğiniz kendi ara sunucunuz.</span></p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span lang="en">What it changes on your PC</span><span lang="tr">Bilgisayarınızda ne değişir</span></h2>
+    <p class="dim"><span lang="en">Turning Wayclear off puts the Windows settings back. Uninstalling it removes the certificate as well.</span><span lang="tr">Wayclear'ı kapatınca Windows ayarları eski hâline döner. Programı kaldırınca sertifika da silinir.</span></p>
+    <ul class="rows">
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Proxy setting</span><span lang="tr">Ara sunucu ayarı</span></h3>
+        <p><span lang="en">While it is on, Windows sends browser traffic through Wayclear, which runs only on your PC.</span><span lang="tr">Açıkken Windows, tarayıcı trafiğini yalnızca sizin bilgisayarınızda çalışan Wayclear'dan geçirir.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">Certificate</span><span lang="tr">Sertifika</span></h3>
+        <p><span lang="en">Needed only for removing ads, and installed only if you agree. With it, Wayclear opens the pages of the sites where <b>Remove ads</b> is on, including their video players and ad servers, and passes them on without the ads. It is created on your PC and its key never leaves it.</span><span lang="tr">Yalnızca reklam temizlemek için gerekir ve ancak siz onaylarsanız kurulur. Wayclear onunla <b>Reklamları temizle</b> açık olan sitelerin sayfalarını, video oynatıcıları ve reklam sunucuları dahil, açar ve reklamsız olarak tarayıcınıza verir. Bilgisayarınızda oluşturulur, anahtarı oradan çıkmaz.</span></p></li>
+      <li><svg aria-hidden="true"><use href="#mark"/></svg><h3><span lang="en">DNS and firewall</span><span lang="tr">DNS ve güvenlik duvarı</span></h3>
+        <p><span lang="en">Only with <b>All programs</b>. Wayclear then changes the DNS server of your network adapter and adds a firewall rule for HTTP/3 and a scheduled task that undoes both.</span><span lang="tr">Yalnızca <b>Bütün programlar</b> açıkken. Wayclear ağ bağdaştırıcınızın DNS sunucusunu değiştirir, HTTP/3 için bir güvenlik duvarı kuralı ve ikisini geri alan bir zamanlanmış görev ekler.</span></p></li>
+    </ul>
+    <p><a href="https://github.com/ehabesdev/wayclear#what-it-changes-on-your-pc" lang="en">Every change, and how to undo it by hand</a><a href="https://github.com/ehabesdev/wayclear/blob/main/README.tr.md#bilgisayarınızda-ne-değişir" lang="tr">Bütün değişiklikler ve elle geri alma</a></p>
+  </section>
+
+  <section>
+    <h2><span lang="en">Installation</span><span lang="tr">Kurulum</span></h2>
+    <ol class="steps">
+      <li><p><span lang="en">Download <code>Wayclear-Setup-….exe</code> from the <a href="https://github.com/ehabesdev/wayclear/releases/latest">latest release</a> and run it. This needs no administrator permission.</span><span lang="tr"><a href="https://github.com/ehabesdev/wayclear/releases/latest">Son sürümden</a> <code>Wayclear-Setup-….exe</code> dosyasını indirip çalıştırın ve kurulumun başında dil olarak Türkçeyi seçin. Kurulum yönetici izni istemez.</span></p></li>
+      <li><p><span lang="en">Pick a ready-made entry such as Instagram, or paste the address of a site and press <b>Add</b>. With the first site, Wayclear turns itself on.</span><span lang="tr"><b>Discord</b> gibi hazır bir paketi seçin ya da bir sitenin adresini yapıştırıp <b>Ekle</b> düğmesine basın. İlk siteyle birlikte Wayclear kendiliğinden açılır.</span></p></li>
+      <li><p><span lang="en">If a site opens but its own program does not, switch on <b>Cover all programs</b> under Settings → <b>All programs</b>. Windows asks for administrator permission each time Wayclear is turned on.</span><span lang="tr">Discord programı güncelleme penceresinde kalıyorsa listedeki <b>Discord</b> satırını açıp <b>Bütün programları kapsa</b> düğmesine basın. Windows, Wayclear her açıldığında yönetici izni ister.</span></p></li>
+      <li><p><span lang="en">To remove ads on a site, open its row and switch on <b>Remove ads</b>. The first time, Wayclear asks you to install its certificate.</span><span lang="tr">Bir sitede reklamları temizlemek için satırını açıp <b>Reklamları temizle</b> anahtarını açın. Wayclear ilk seferinde sertifikasını kurmanızı ister.</span></p></li>
+    </ol>
+    <p class="dim small"><span lang="en">The installer is not signed, so Windows may show a warning. <b>More info</b> and then <b>Run anyway</b> continues. The SHA-256 value of the file is in the release notes.</span><span lang="tr">Kurulum dosyası imzalı değildir, bu yüzden Windows uyarı gösterebilir. <b>Ek bilgi</b> ve ardından <b>Yine de çalıştır</b> ile devam edilir. Dosyanın SHA-256 değeri sürüm notlarındadır.</span></p>
+  </section>
+</main>
+
+<footer><div class="wrap small">
+  <p class="dim"><span lang="en">You are responsible for using Wayclear within the laws of your country.</span><span lang="tr">Wayclear'ı ülkenizin yasalarına uygun kullanmak sizin sorumluluğunuzdadır.</span></p>
+  <a href="https://github.com/ehabesdev/wayclear"><span lang="en">Source code</span><span lang="tr">Kaynak kodu</span></a>
+  <a href="https://github.com/ehabesdev/wayclear/issues"><span lang="en">Report a problem</span><span lang="tr">Sorun bildirin</span></a>
+  <a href="https://github.com/ehabesdev/wayclear/blob/main/LICENSE"><span lang="en">MIT licence</span><span lang="tr">MIT lisansı</span></a>
+</div></footer>
+
+<script>
+  // Sayfa İngilizce açılır; adresin sonundaki #tr ya da düğme Türkçeye geçirir.
+  const root = document.documentElement;
+  const titles = { en: document.title, tr: "Wayclear: Windows'ta engelli siteleri VPN olmadan açar" };
+  const speak = (language) => { root.lang = language; document.title = titles[language]; };
+  const follow = () => { if (location.hash === '#tr' || location.hash === '#en') speak(location.hash.slice(1)); };
+  addEventListener('hashchange', follow);
+  follow();
+  document.getElementById('language').onclick = () => { const next = root.lang === 'tr' ? 'en' : 'tr'; speak(next); history.replaceState(null, '', `#${next}`); };
+  const gate = document.getElementById('gate');
+  gate.onclick = () => { const on = root.dataset.power !== 'on'; root.dataset.power = on ? 'on' : 'off'; gate.setAttribute('aria-checked', on); };
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  // Üretilen çıktı ve bağımlılıklar düzenleyicinin izlemesi dışında tutuluyor.
+  //
+  // Neden: VS Code çalışma alanındaki yeni dosyaları izleyip indeksliyor.
+  // Kurulum dosyası üretilirken "dist" altına yüzlerce dosya açılıyor ve
+  // düzenleyici bunlardan bazılarını (özellikle .asar) açık tutuyordu.
+  // Sonuç: electron-builder geçici klasörü kalıcı ada taşıyamayıp
+  // "EPERM: operation not permitted, rename ... win-unpacked.tmp" ile
+  // düşüyordu. Hata paketleme sisteminde değil, düzenleyicinin dosya
+  // tutamağındaydı — bu yüzden yeniden denemek de işe yaramıyordu.
+  "files.watcherExclude": {
+    "**/dist/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/dist": true,
+    "**/node_modules": true
+  },
+  "files.exclude": {
+    "**/dist": false
+  }
+}

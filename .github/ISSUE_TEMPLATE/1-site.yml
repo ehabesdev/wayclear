@@ -1,0 +1,56 @@
+name: Site does not open
+description: A site or its program stays closed although Wayclear is on.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Reports in Turkish are welcome too (Türkçe yazabilirsiniz).
+
+        Voice calls and games over UDP do not pass through Wayclear, and a site whose server address is blocked stays closed. The README says [what you can do then](https://github.com/ehabesdev/wayclear#when-it-does-not-help).
+  - type: input
+    id: site
+    attributes:
+      label: Address of the site
+      placeholder: example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it not open?
+      description: If only the program of the site stays closed, first try it with Settings → All programs switched on.
+      options:
+        - In the browser
+        - In the browser and in the program of the site
+        - Only in the program of the site, with "All programs" on
+        - Only in the program of the site, with "All programs" off
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: What does Wayclear say about the site?
+      description: The sentence next to the site on the Sites page. If there is a "Find out why" button, press it and copy that answer as well. If the site is not on your list, add it first.
+      placeholder: The connection is cut on the way.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Wayclear (Settings → About), Windows and your browser.
+      placeholder: Wayclear 1.0.0, Windows 11, Firefox
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: Country and kind of connection
+      description: Optional. Providers filter in different ways. The name of yours is not needed.
+      placeholder: Country, home or mobile connection
+  - type: textarea
+    id: log
+    attributes:
+      label: Technical log
+      description: Optional, but it helps, because it says how each way past the block ended. Activity → Technical log → Copy. It contains the names of the sites on your list, and sometimes other sites and your Windows user name. Remove what you do not want to show.
+      render: text

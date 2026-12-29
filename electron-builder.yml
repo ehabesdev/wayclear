@@ -1,0 +1,42 @@
+# npm run dist      → dist/Wayclear-Setup-<sürüm>.exe
+# npm run dist:dir  → dist/win-unpacked/ (kurulumsuz, denemelik)
+
+appId: io.github.ehabesdev.wayclear
+productName: Wayclear
+copyright: Copyright © 2026 ehabesdev
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - src/**/*
+  - assets/*.ico
+  - package.json
+  # Kitaplıkların çalışırken kullanılmayan dosyaları
+  - '!**/*.{map,ts,tsbuildinfo,swf}'
+
+# npm'in indirdiği Electron kullanılır; derleme internet istemez.
+electronDist: node_modules/electron/dist
+electronLanguages: [en-US, tr]
+npmRebuild: false
+# Program kendini güncellemez; güncelleme dosyaları üretilmez.
+publish: null
+
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  # İngilizce seçili gelir (build/installer.nsh), Türkçe listeden seçilir.
+  installerLanguages: [en_US, tr_TR]
+  displayLanguageSelector: true
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  artifactName: Wayclear-Setup-${version}.${ext}
+  include: build/installer.nsh
+  packElevateHelper: false

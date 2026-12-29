@@ -1,0 +1,38 @@
+{
+  "name": "wayclear",
+  "productName": "Wayclear",
+  "version": "1.0.0",
+  "description": "Opens blocked sites and removes ads on the sites you choose. No VPN, no account.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "ehabesdev",
+  "homepage": "https://github.com/ehabesdev/wayclear",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ehabesdev/wayclear.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "preview": "electron test/arayuz.js --goster",
+    "test": "node --test test/*.test.js",
+    "test:browser": "electron test/chromium.js && electron test/tarayici.js && electron test/arayuz.js",
+    "icons": "electron tools/icons.js",
+    "pictures": "electron test/arayuz.js --resim",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "@ghostery/adblocker": "2.20.3",
+    "@ghostery/adblocker-extended-selectors": "2.20.3",
+    "dns-packet": "^5.6.1",
+    "node-forge": "^1.4.0",
+    "socks": "^2.8.9",
+    "tldts-experimental": "^7.6.10"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0",
+    "electron-builder": "^26.15.3"
+  }
+}

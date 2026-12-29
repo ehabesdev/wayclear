@@ -1,0 +1,58 @@
+name: Ads stay or a page breaks
+description: On a site with "Remove ads" switched on, ads remain or a part of the page does not work.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Reports in Turkish are welcome too (Türkçe yazabilirsiniz).
+
+        Please try this first: press **Update now** under Settings → Ad lists, then restart the browser. If only a few ads stay, you can also hide them yourself under "Advanced" of the site.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - Ads stay on the page
+        - Windows or tabs still open when I click
+        - A video does not play
+        - Another part of the page is missing or does not work
+        - The site asks me to switch off my ad blocker
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Address of the page
+      description: The exact page, not only the site. Remove the parts of the address that belong to your account.
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you see?
+      description: Say where on the page it is. A picture helps, but check first that it shows nothing private.
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does the page work with "Remove ads" switched off?
+      description: Only needed if something on the page is broken.
+      options:
+        - "Yes"
+        - "No"
+        - I have not tried it
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Wayclear (Settings → About), Windows and your browser.
+      placeholder: Wayclear 1.0.0, Windows 11, Firefox
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: For example, another ad blocker in the browser, or ad lists you have added yourself.

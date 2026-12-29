@@ -1,0 +1,55 @@
+name: Error in the program
+description: Wayclear does not start, stops, shows an error message or leaves a Windows setting changed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Reports in Turkish are welcome too (Türkçe yazabilirsiniz). For a security problem, use the [security policy](https://github.com/ehabesdev/wayclear/security/policy) instead.
+
+        If your internet has not worked since then, the README says [how to put the settings back by hand](https://github.com/ehabesdev/wayclear#what-it-changes-on-your-pc).
+
+        Please do not attach the folder `%APPDATA%\wayclear`. It holds your site list and the key of your certificate.
+  - type: textarea
+    id: before
+    attributes:
+      label: What did you do before it happened?
+      description: The steps in order, so that it can be repeated.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: If there is a message, write down all of it. Also say whether it happens every time.
+    validations:
+      required: true
+  - type: dropdown
+    id: all_programs
+    attributes:
+      label: Is "All programs" switched on in the settings?
+      options:
+        - "Yes"
+        - "No"
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Wayclear (Settings → About, or the name of the installer) and Windows.
+      placeholder: Wayclear 1.0.0, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: others
+    attributes:
+      label: VPN or security programs on this PC
+      description: Optional. Some of them take over the same Windows settings.
+  - type: textarea
+    id: log
+    attributes:
+      label: Technical log
+      description: Optional, but it helps. Activity → Technical log → Copy. Lines from before the last start of Wayclear are only in the files under `%APPDATA%\wayclear\logs`. The log contains the names of the sites on your list, and sometimes other sites and your Windows user name. Remove what you do not want to show.
+      render: text

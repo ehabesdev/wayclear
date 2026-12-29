@@ -1,0 +1,23 @@
+# Bağımlılıklar ve yapım çıktısı
+node_modules/
+dist/
+out/
+release/
+
+# Üretilen kurulum dosyaları — depoya değil, GitHub Releases'e yüklenir.
+# 100 MB'lık bir ikili depo geçmişine girdiğinde kalıcı olarak orada kalır.
+*.exe
+*.blockmap
+builder-debug.yml
+
+# Günlükler
+*.log
+npm-debug.log*
+
+# Düzenleyici ve araç durumu
+.idea/
+*.swp
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
