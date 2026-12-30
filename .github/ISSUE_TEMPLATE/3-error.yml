@@ -39,7 +39,7 @@ body:
     attributes:
       label: Versions
       description: Wayclear (Settings → About, or the name of the installer) and Windows.
-      placeholder: Wayclear 1.0.0, Windows 11
+      placeholder: Wayclear 1.1.0, Windows 11
     validations:
       required: true
   - type: input

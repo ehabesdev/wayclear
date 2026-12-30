@@ -1,7 +1,7 @@
 {
   "name": "wayclear",
   "productName": "Wayclear",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Opens blocked sites and removes ads on the sites you choose. No VPN, no account.",
   "main": "src/main/main.js",
   "private": true,

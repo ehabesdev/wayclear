@@ -48,7 +48,7 @@ body:
     attributes:
       label: Versions
       description: Wayclear (Settings → About), Windows and your browser.
-      placeholder: Wayclear 1.0.0, Windows 11, Firefox
+      placeholder: Wayclear 1.1.0, Windows 11, Firefox
     validations:
       required: true
   - type: textarea

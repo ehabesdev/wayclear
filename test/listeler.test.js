@@ -11,6 +11,7 @@ const store = load('core/store');
 const lists = load('rules/filterlists');
 const blocker = load('rules/blocker');
 const fetcher = load('net/fetch');
+load('net/netwatch').isOnline = () => true;   // indirme taklit edilir, gerçek ağ kopsa da sonuç değişmez
 
 /** İndirme taklidi: adres → metin, işlev ya da hata. */
 let web = {};
