@@ -10,10 +10,12 @@
 
   /** Düğmeye basılınca sonuç beklenmeden döner; olmazsa geri gelir. */
   const isOn = () => state.wanted ?? state.status.active;
+  const isPaused = () => !isOn() && Boolean(state.status.pausedUntil);
 
   function sentence(entries) {
     const { gate } = W.t;
     if (!isOn() && state.status.lastError) return state.status.lastError;
+    if (isPaused()) return [gate.pausedText(W.clock(state.status.pausedUntil)), state.config.network.manageAdapterDns && gate.pausedAsk].filter(Boolean).join(' ');
     if (!entries.length) return gate.noSites;
     if (!isOn()) return gate.offText;
     const used = entries.filter((entry) => !entry.paused);
@@ -29,10 +31,14 @@
     const failed = !on && state.wanted === null && state.status.lastError;
     return [
       h('div', { 'aria-live': 'polite' },
-        h('h1', null, failed ? gate.failed : on ? gate.on : gate.off),
+        h('h1', null, failed ? gate.failed : on ? gate.on : isPaused() ? gate.paused : gate.off),
         h('p', null, sentence(entries))),
-      h('button.btn.power', { type: 'button', class: on || !entries.length ? '' : 'main', 'aria-disabled': state.wanted !== null || undefined, onclick: () => W.power() },
-        state.wanted === null ? (on ? gate.turnOff : gate.turnOn) : (on ? gate.opening : gate.closing)),
+      h('div.powers', null,
+        h('button.btn.power', { type: 'button', class: on || !entries.length ? '' : 'main', 'aria-disabled': state.wanted !== null || undefined, onclick: () => W.power() },
+          state.wanted === null ? (on ? gate.turnOff : gate.turnOn) : (on ? gate.opening : gate.closing)),
+        // İki düğme aynı yerde durur; çift tıklama duraklatıp hemen vazgeçmesin.
+        on && state.wanted === null && h('button.btn.quiet', { type: 'button', key: 'pause', title: gate.pauseTitle, onclick: ({ detail }) => { if (detail < 2) W.pause(); } }, gate.pause),
+        isPaused() && h('button.btn.quiet', { type: 'button', key: 'stay', onclick: ({ detail }) => { if (detail < 2) W.power(false); } }, gate.stayOff)),
     ];
   }
 

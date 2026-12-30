@@ -29,6 +29,7 @@ It is not a VPN. Your traffic goes straight to the site and not through a server
 - **Removes ads.** Banners, pop-up windows, invisible layers that open a window when you click, and ads in embedded video players. The rules come from the lists of uBlock Origin, EasyList and AdGuard and are kept up to date.
 - **Says what is wrong.** When a site does not open, you see the reason: it has moved, its server is down, or it does not accept visitors from your country. If it has moved, one click takes over the new address. If the new name is nearly the same as the old one, Wayclear adds it to your list right away.
 - **Leaves the rest alone.** A site that is not on your list is passed on as it is, with its own certificate. Wayclear cannot see what is in it.
+- **Takes a break.** If a page does not get along with Wayclear, **Pause 5 min** turns it off and, five minutes later, on again. If **All programs** is on, Windows asks for permission again at that point.
 
 ## Tested
 
@@ -129,7 +130,7 @@ npm start
 | `npm run test:browser` | Tests ad removal in a real browser, and the window |
 | `npm run dist` | Builds the installer in `dist` |
 
-There are 180 automatic tests. They run against local servers and in a real Chromium, and they do not touch the Windows settings of the PC they run on.
+There are 182 automatic tests. They run against local servers and in a real Chromium, and they do not touch the Windows settings of the PC they run on.
 
 | Folder | Contents |
 | --- | --- |

@@ -223,18 +223,23 @@ function trayImage(active) {
 
 function refreshTray() {
   if (!tray || quitting) return;
-  const { active, busy } = controller;
-  const state = `${language.current()}|${active}|${busy}`;
+  const { active, busy, pausedUntil } = controller;
+  const state = `${language.current()}|${active}|${busy}|${pausedUntil}`;
   if (state === trayState) return;
   trayState = state;
 
-  const text = active ? say(`${NAME} is on`, `${NAME} açık`) : say(`${NAME} is off`, `${NAME} kapalı`);
+  const time = pausedUntil && new Date(pausedUntil).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const text = active ? say(`${NAME} is on`, `${NAME} açık`)
+    : time ? say(`${NAME} is paused until ${time}`, `${NAME} duraklatıldı, ${time} olunca açılır`)
+      : say(`${NAME} is off`, `${NAME} kapalı`);
   tray.setImage(trayImage(active));
   tray.setToolTip(text);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: text, enabled: false },
     { type: 'separator' },
     { label: active ? say('Turn off', 'Kapat') : say('Turn on', 'Aç'), enabled: !busy, click: () => controller.toggle() },
+    ...(active ? [{ label: say('Pause for 5 minutes', '5 dakika duraklat'), enabled: !busy, click: () => controller.pause() }] : []),
+    ...(time ? [{ label: say('Stay off', 'Kapalı kalsın'), enabled: !busy, click: () => controller.stop() }] : []),
     { label: say('Open window', 'Pencereyi aç'), click: showWindow },
     { type: 'separator' },
     { label: say('Quit', 'Çıkış'), click: () => app.quit() },

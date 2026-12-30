@@ -273,6 +273,24 @@ test('kapı ve düğme açar, kapatır; açılmazsa nedeni yazılır', async (ui
   assert.deepEqual(ui.calls.filter((call) => /^st/.test(call)), ['start', 'stop', 'start']);
 });
 
+test('duraklatınca ne zaman açılacağı yazılır; kapalı bırakılabilir, beklemeden açılabilir', async (ui) => {
+  await ui.fresh({ sites: [{ host: 'bir.test' }], on: true });
+  await ui.click('.powers button', 'Pause 5 min');
+  await has(ui, '#state h1', 'Paused');
+  assert.match(await ui.text('#state p'), /^Turns on again at \d\d:\d\d\.$/);
+  await ui.shot('duraklatildi');
+  await ui.click('.powers button', 'Stay off');
+  await has(ui, '#state h1', 'Off');
+  assert.equal(await ui.count('.powers button'), 1);
+  await ui.click('.power', 'Turn on');
+  ui.store.patch({ network: { manageAdapterDns: true } }, 'settings');
+  await ui.click('.powers button', 'Pause 5 min');
+  await has(ui, '#state p', 'Windows will ask for permission.');
+  await ui.click('.power', 'Turn on');
+  await has(ui, '#state h1', 'The way is clear');
+  assert.deepEqual(ui.calls.filter((call) => /^(st|pa)/.test(call)), ['pause', 'stop', 'start', 'pause', 'start']);
+});
+
 test('programla ilgili uyarıların düğmeleri işini yapar', async (ui) => {
   await ui.fresh({ on: true });
   Object.assign(ui.controller, { leftovers: { dns: true }, old: { running: true }, displaced: true, uncovered: '', warnings: ['Bir uyarı.'] });
@@ -616,6 +634,14 @@ for (const language of ['en', 'tr']) {
         await look(id);
         await ui.shot(`dar-${id}-${language}`);
       }
+      ui.store.patch({ network: { manageAdapterDns: true } }, 'settings');
+      Object.assign(ui.controller, { active: false, pausedUntil: Date.now() });
+      ui.controller._emitState();
+      await ui.press('1', ['control']);
+      await ui.wait(500);
+      assert.equal(await ui.count('.powers button'), 2);
+      await look('duraklatılmış');
+      await ui.shot(`dar-duraklatilmis-${language}`);
     } finally { ui.win.setSize(width, height); await ui.wait(200); }
     assert.deepEqual(problems, []);
   });
