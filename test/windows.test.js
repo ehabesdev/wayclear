@@ -13,7 +13,8 @@ const windows = load('system/windows');
 const paths = load('core/paths');
 
 // Gerçek ayara dokunulmaz: bütün yazımlar bu deneme anahtarına gider.
-const KEY = 'HKCU\\Software\\GecitDeneme';
+// program.test.js aynı anda koşar, onun anahtarı ayrıdır.
+const KEY = 'HKCU\\Software\\GecitDenemeAyar';
 const options = { key: KEY, backupFile: path.join(dataDir, 'vekil-yedek.json') };
 const PAC = 'http://127.0.0.1:18180/0123456789abcdef/gecit.pac?v=1';
 
@@ -121,7 +122,7 @@ test('DNS yedeği: eski biçim okunur, özgün adres ezilmez', () => {
 
 /** Betiği HKLM yerine deneme anahtarında, ağ kartına dokunan komutların taklitleriyle çalıştırır. */
 function runUndoScript(script) {
-  const interfaces = (kind) => `HKCU:\\Software\\GecitDeneme\\${kind}\\Parameters\\Interfaces\\{AAAA}`;
+  const interfaces = (kind) => `HKCU:\\Software\\GecitDenemeAyar\\${kind}\\Parameters\\Interfaces\\{AAAA}`;
   const fake = `
 function Get-NetAdapter { [pscustomobject]@{ ifIndex = 7; InterfaceGuid = '{AAAA}' } }
 function Set-DnsClientServerAddress($InterfaceIndex, $ServerAddresses, [switch]$ResetServerAddresses) {
@@ -135,7 +136,7 @@ function Get-NetFirewallRule { }
 function schtasks.exe { "görev $args" }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 `;
-  const encoded = Buffer.from(fake + script.replaceAll('HKLM:\\SYSTEM\\CurrentControlSet\\Services\\', 'HKCU:\\Software\\GecitDeneme\\'), 'utf16le').toString('base64');
+  const encoded = Buffer.from(fake + script.replaceAll('HKLM:\\SYSTEM\\CurrentControlSet\\Services\\', 'HKCU:\\Software\\GecitDenemeAyar\\'), 'utf16le').toString('base64');
   return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], { stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8').trim().split(/\r?\n/);
 }
 
