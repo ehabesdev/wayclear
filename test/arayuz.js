@@ -109,13 +109,14 @@ function disarm() {
     await wait(30);
     if (on && fakes.start) { controller.lastError = fakes.start; controller._emitState(); return { ok: false, error: fakes.start }; }
     controller.lastError = null;
-    controller.active = on;
+    Object.assign(controller, { active: on, pausedUntil: null });
     controller._emitState();
     return { ok: true, ms: 30, warnings: [] };
   };
   Object.assign(controller, {
     start: power(true),
     stop: power(false),
+    pause: async () => { calls.push('pause'); await wait(30); Object.assign(controller, { active: false, pausedUntil: Date.now() + 5 * 60_000 }); controller._emitState(); return { ok: true }; },
     setAllPrograms: async (on) => { calls.push(`all:${on}`); controller.uncovered = null; store.patch({ network: { manageAdapterDns: on } }, 'settings'); return { ok: true }; },
     applyServerSettings: note('restart'),
     reclaim: async () => { calls.push('reclaim'); controller.displaced = false; controller._emitState(); return { ok: true }; },
@@ -223,7 +224,7 @@ const errors = [];
 async function fresh({ language, sites = [], on = false, trusted = false, keepDays = false } = {}) {
   Object.assign(fakes, { start: null, diagnose: null, file: null });
   for (const host of Object.keys(answers)) delete answers[host];
-  Object.assign(controller, { active: on, lastError: null, leftovers: null, old: null, displaced: false, uncovered: null, warnings: [] });
+  Object.assign(controller, { active: on, pausedUntil: null, lastError: null, leftovers: null, old: null, displaced: false, uncovered: null, warnings: [] });
   ca.ensure();
   ca.trusted = trusted;
   const next = store.defaults();

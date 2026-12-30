@@ -29,6 +29,7 @@ Bu bir VPN değildir. Trafiğiniz yurt dışındaki bir sunucudan dolaşmaz, do�
 - **Reklamları temizler.** Afişler, açılır pencereler, tıklayınca pencere açan görünmez katmanlar ve sayfaya gömülü video oynatıcılardaki reklamlar. Kurallar uBlock Origin, EasyList ve AdGuard listelerinden gelir ve güncel tutulur.
 - **Sorunun ne olduğunu söyler.** Bir site açılmıyorsa nedenini görürsünüz: taşınmıştır, sunucusu çalışmıyordur ya da ülkenizden gelen ziyaretçileri kabul etmiyordur. Taşındıysa yeni adresi tek tıkla alırsınız. Yeni ad eskisine çok benziyorsa Wayclear onu hemen kendisi listenize ekler.
 - **Gerisine dokunmaz.** Listenizde olmayan siteler kendi sertifikalarıyla, olduğu gibi geçer. Wayclear içlerinde ne olduğunu göremez.
+- **Ara verir.** Bir sayfa Wayclear ile anlaşamıyorsa **5 dk duraklat** düğmesi onu kapatır, beş dakika sonra kendiliğinden açar. **Bütün programlar** seçiliyse Windows o sırada yeniden izin ister.
 
 ## Denendi
 
@@ -129,7 +130,7 @@ npm start
 | `npm run test:browser` | Reklam temizliğini gerçek bir tarayıcıda, ayrıca pencereyi sınar |
 | `npm run dist` | Kurulum dosyasını `dist` klasörüne üretir |
 
-180 otomatik sınama var. Bunlar yerel sunucularla ve gerçek bir Chromium içinde çalışır, çalıştıkları bilgisayarın Windows ayarlarına dokunmaz.
+182 otomatik sınama var. Bunlar yerel sunucularla ve gerçek bir Chromium içinde çalışır, çalıştıkları bilgisayarın Windows ayarlarına dokunmaz.
 
 | Klasör | İçinde ne var |
 | --- | --- |

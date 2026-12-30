@@ -8,7 +8,7 @@ const { contextBridge, ipcRenderer } = require('electron');
  */
 const CALLS = {
   app: ['start', 'status', 'openLink', 'openDataFolder', 'copy', 'checkOld', 'removeOldCertificate'],
-  protection: ['start', 'stop', 'allPrograms', 'reclaim', 'cleanLeftovers'],
+  protection: ['start', 'stop', 'pause', 'allPrograms', 'reclaim', 'cleanLeftovers'],
   sites: ['add', 'update', 'remove', 'restore', 'import', 'export', 'check', 'follow', 'diagnose'],
   traffic: ['forSite', 'block', 'unblock'],
   services: ['add', 'remove'],

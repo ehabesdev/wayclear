@@ -126,6 +126,41 @@ test('açma ve kapama bir saniyeden kısa sürer, Windows ayarı geri gelir', { 
   assert.equal(pac(), null);
 });
 
+test('duraklatılınca kendiliğinden açılır; elle açılır ya da kapatılırsa süre düşer', { timeout: 60_000 }, async () => {
+  const pause = (ms) => ask(`const c = load('controller'); const r = await c.pause(${ms}); return { ok: r.ok, active: c.active, until: c.status().pausedUntil }`);
+  const now = () => ask("const c = load('controller'); return { active: c.active, until: c.pausedUntil }");
+  assert.equal((await pause(400)).ok, false, 'kapalıyken duraklatılacak bir şey yok');
+  assert.deepEqual(await now(), { active: false, until: null });
+
+  await turnOn();
+  const paused = await pause(700);
+  assert.deepEqual([paused.ok, paused.active, paused.until > 0], [true, false, true]);
+  assert.equal(pac(), null, 'Windows ayarı duraklatılınca geri gelir');
+  await wait(1700);
+  assert.deepEqual(await now(), { active: true, until: null });
+  assert.ok(pac(), 'süre dolunca ayar yeniden yazılır');
+
+  // Üst üste gelen istekte son söz kapamanındır.
+  await ask("const c = load('controller'); c.pause(500); await c.stop();");
+  await wait(1200);
+  assert.deepEqual(await now(), { active: false, until: null });
+  assert.equal(pac(), null);
+
+  // Elle açılınca eski süre sonradan bir şey yapmaz.
+  await turnOn();
+  await pause(900);
+  await turnOn();
+  await ask("await load('controller').stop();");
+  await wait(1400);
+  assert.deepEqual(await now(), { active: false, until: null });
+
+  // Düğmenin süresi beş dakikadır; program kapanırken süre de biter.
+  await turnOn();
+  const left = await ask("await page('return window.bridge.protection.pause()'); return load('controller').pausedUntil - Date.now()");
+  assert.ok(left > 295_000 && left <= 300_000, String(left));
+  await ask("await load('controller').stop();");
+});
+
 test('"Bütün programlar" yalnızca açılırken izin ister; kapanırken geri alma görevi yeter', { timeout: 60_000 }, async () => {
   // Windows'un yerine geçen küçük bir model: izin verilirse DNS, kural ve görev değişir.
   const seen = await ask(`

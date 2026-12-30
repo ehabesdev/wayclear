@@ -41,6 +41,8 @@ const { say } = require('./core/language');
 const WATCH_MS = 60_000;
 /** Yeni bağlanılan ağın adresini ve çıkışını alması için tanınan süre. */
 const SETTLE_MS = 2500;
+/** "5 dakika duraklat" düğmesinin süresi. */
+const PAUSE_MS = 5 * 60_000;
 
 class Controller extends EventEmitter {
   constructor() {
@@ -57,6 +59,9 @@ class Controller extends EventEmitter {
     this.pacTimer = null;
     this.watchTimer = null;
     this.coverTimer = null;
+    /** Duraklatıldıysa kendiliğinden açılacağı an. */
+    this.pausedUntil = null;
+    this.pauseTimer = null;
     /** Windows'un vekil ayarını başka bir program mı aldı? */
     this.displaced = false;
     /** "Bütün programlar" istendiği hâlde işlemiyorsa nedeni ('' bilinmiyor), işliyorsa null. */
@@ -80,7 +85,23 @@ class Controller extends EventEmitter {
 
   start() { return this._run(() => (this.active ? { ok: true } : this._start())); }
 
-  stop() { return this._run(() => (this.active ? this._stop() : { ok: true })); }
+  stop() { return this._run(() => { this._endPause(); return this.active ? this._stop() : { ok: true }; }); }
+
+  /** Korumayı kapatır, süre dolunca kendiliğinden açar. Arada elle açılır ya da kapatılırsa süre düşer. */
+  pause(ms = PAUSE_MS) {
+    return this._run(async () => {
+      if (!this.active) return { ok: false, error: say('Turn it on first.', 'Önce açın.') };
+      const result = await this._stop();
+      this.pausedUntil = Date.now() + ms;
+      this.pauseTimer = setTimeout(() => this.start(), ms);
+      return result;
+    });
+  }
+
+  _endPause() {
+    clearTimeout(this.pauseTimer);
+    this.pausedUntil = null;
+  }
 
   toggle() { return this.active ? this.stop() : this.start(); }
 
@@ -107,6 +128,7 @@ class Controller extends EventEmitter {
   async _start() {
     const started = Date.now();
     const config = store.get();
+    this._endPause();
     this.lastError = null;
     this.warnings = [];
 
@@ -316,6 +338,7 @@ class Controller extends EventEmitter {
   async shutdown() {
     health.stop();
     await Promise.race([this.pending, wait(10_000)]);
+    this._endPause();
     if (this.active || Object.values(this.steps).some(Boolean)) {
       await this._stop().catch((err) => log.error('control', err));
     }
@@ -429,6 +452,7 @@ class Controller extends EventEmitter {
     return {
       active: this.active,
       busy: this.busy,
+      pausedUntil: this.pausedUntil,
       lastError: this.lastError,
       steps: { ...this.steps },
       leftovers: this.stranded(),

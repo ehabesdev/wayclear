@@ -171,14 +171,16 @@
   }
   const dismiss = () => { clearTimeout(noticeTimer); set({ notice: null }); };
 
-  async function power(on = !state.status.active) {
+  async function power(on = !state.status.active, work = on ? bridge.protection.start : bridge.protection.stop) {
     if (state.wanted !== null) return;
     set({ wanted: on });
-    const result = await (on ? bridge.protection.start() : bridge.protection.stop());
+    const result = await work();
     const { status } = await bridge.app.status();
     set({ wanted: null, status });
     if (!result.ok) tell(result.error || W.t.failed, { bad: true });
   }
+
+  const pause = () => power(false, bridge.protection.pause);
 
   /** Yazılanı sade bir adrese çevirir; adres değilse boş döner. */
   function toHost(text) {
@@ -290,7 +292,7 @@
   }
 
   Object.assign(W, {
-    state, set, refresh, load, items, run, tell, dismiss, power, hint, toHost, plain, add, remove, change, check, follow, patch,
+    state, set, refresh, load, items, run, tell, dismiss, power, pause, hint, toHost, plain, add, remove, change, check, follow, patch,
     diagnose, installCertificate, show, expand, loadReport, bridge,
   });
 }(window.Wayclear ??= {}));

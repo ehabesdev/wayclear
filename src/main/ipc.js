@@ -98,6 +98,7 @@ const CALLS = {
   protection: {
     start: () => controller.start(),
     stop: () => controller.stop(),
+    pause: () => controller.pause(),
     allPrograms: (enabled) => controller.setAllPrograms(Boolean(enabled)),
     reclaim: () => controller.reclaim(),
     cleanLeftovers: () => controller.cleanLeftovers(),
